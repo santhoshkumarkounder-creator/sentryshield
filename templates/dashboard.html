@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · SentryShield{% endblock %}
+{% block content %}
+<h1 class="page-title">Security overview</h1>
+
+<div class="cards">
+  <div class="card"><div class="num">{{ stats.uploads }}</div><div class="lbl">Log files analysed</div></div>
+  <div class="card"><div class="num">{{ stats.events }}</div><div class="lbl">Events processed</div></div>
+  <div class="card"><div class="num">{{ stats.alerts }}</div><div class="lbl">Total alerts</div></div>
+  <div class="card"><div class="num crit">{{ stats.by_severity.get('critical', 0) }}</div><div class="lbl">Critical</div></div>
+</div>
+
+{% if stats.alerts %}
+<div class="charts">
+  <div class="panel"><h3>Alerts by severity</h3><canvas id="sevChart" height="200"></canvas></div>
+  <div class="panel"><h3>Top offending IPs</h3><canvas id="ipChart" height="200"></canvas></div>
+</div>
+
+<div class="panel">
+  <h3>Recent alerts</h3>
+  <table class="tbl">
+    <thead><tr><th>Severity</th><th>Rule</th><th>Source IP</th><th>Title</th><th>File</th></tr></thead>
+    <tbody>
+    {% for a in stats.recent %}
+      <tr>
+        <td><span class="pill {{ a.severity }}">{{ a.severity }}</span></td>
+        <td class="mono">{{ a.rule }}</td>
+        <td class="mono">{{ a.source_ip }}</td>
+        <td>{{ a.title }}</td>
+        <td class="muted">{{ a.filename }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty panel">
+  <p>No analyses yet.</p>
+  <p><a class="btn" href="{{ url_for('demo') }}">Load demo attack logs</a>
+     or <a href="{{ url_for('upload') }}">upload your own</a>.</p>
+</div>
+{% endif %}
+
+{% if uploads %}
+<div class="panel">
+  <h3>Upload history</h3>
+  <table class="tbl">
+    <thead><tr><th>#</th><th>File</th><th>When</th><th>Events</th><th>Alerts</th><th></th></tr></thead>
+    <tbody>
+    {% for u in uploads %}
+      <tr>
+        <td class="muted">{{ u.id }}</td>
+        <td>{{ u.filename }}</td>
+        <td class="muted">{{ u.uploaded_at }}</td>
+        <td>{{ u.event_count }}</td>
+        <td>{{ u.alert_count }}</td>
+        <td><a href="{{ url_for('results', upload_id=u.id) }}">view →</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<script>
+const sev = {{ stats.by_severity | tojson }};
+const sevData = ['critical','high','medium','low'].map(k => sev[k] || 0);
+const topIps = {{ stats.top_ips | tojson }};
+const tick = "#8b949e", grid = "#30363d";
+if (document.getElementById('sevChart')) {
+  new Chart(document.getElementById('sevChart'), {
+    type:'doughnut',
+    data:{ labels:['Critical','High','Medium','Low'],
+      datasets:[{ data:sevData, backgroundColor:['#ff4d5e','#ff8a3d','#ffd23d','#4dd0e1'] }] },
+    options:{ plugins:{ legend:{ labels:{ color:tick } } } }
+  });
+  new Chart(document.getElementById('ipChart'), {
+    type:'bar',
+    data:{ labels:topIps.map(x=>x[0]), datasets:[{ data:topIps.map(x=>x[1]), backgroundColor:'#1f6feb' }] },
+    options:{ plugins:{ legend:{ display:false } },
+      scales:{ x:{ ticks:{ color:tick }, grid:{ color:grid } },
+               y:{ ticks:{ color:tick }, grid:{ color:grid } } } }
+  });
+}
+</script>
+{% endblock %}

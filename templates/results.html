@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Results · SentryShield{% endblock %}
+{% block content %}
+<h1 class="page-title">Analysis: {{ upload.filename }}</h1>
+<p class="muted">{{ upload.event_count }} events · {{ upload.alert_count }} alerts · {{ upload.uploaded_at }}</p>
+
+<div class="filters">
+  <button class="fbtn active" data-f="all">All</button>
+  <button class="fbtn" data-f="critical">Critical</button>
+  <button class="fbtn" data-f="high">High</button>
+  <button class="fbtn" data-f="medium">Medium</button>
+  <button class="fbtn" data-f="low">Low</button>
+</div>
+
+{% for a in alerts %}
+<div class="alert {{ a.severity }}" data-sev="{{ a.severity }}">
+  <div class="alert-head">
+    <span class="pill {{ a.severity }}">{{ a.severity }}</span>
+    <span class="alert-title">{{ a.title }}</span>
+    <span class="alert-count">{{ a.count }} hits</span>
+  </div>
+  <div class="alert-rule mono">{{ a.rule }} · {{ a.first_seen }} → {{ a.last_seen }}</div>
+  <div class="alert-detail">{{ a.detail }}</div>
+</div>
+{% else %}
+<div class="empty panel">No alerts for this file — the log looks clean.</div>
+{% endfor %}
+
+<p><a href="{{ url_for('dashboard') }}">← back to dashboard</a></p>
+<script>
+document.querySelectorAll('.fbtn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.fbtn').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  const f=b.dataset.f;
+  document.querySelectorAll('.alert').forEach(a=>{
+    a.style.display=(f==='all'||a.dataset.sev===f)?'':'none';
+  });
+});
+</script>
+{% endblock %}

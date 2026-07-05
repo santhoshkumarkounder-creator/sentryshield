@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Upload log · SentryShield{% endblock %}
+{% block content %}
+<h1 class="page-title">Upload a log file</h1>
+<div class="panel narrow">
+  <form method="post" enctype="multipart/form-data">
+    <label>Log file
+      <input type="file" name="logfile" accept=".log,.txt,text/plain">
+    </label>
+    <label>Log type
+      <select name="type">
+        <option value="auto">Auto-detect</option>
+        <option value="ssh">SSH / auth.log</option>
+        <option value="web">Apache / Nginx access log</option>
+      </select>
+    </label>
+    <button type="submit">Analyse</button>
+  </form>
+  <p class="muted small">Accepts Linux <code>auth.log</code> (SSH) and Apache/Nginx
+     combined access logs, up to 8&nbsp;MB. Nothing leaves your machine.</p>
+</div>
+{% endblock %}

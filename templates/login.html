@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Sign in · SentryShield{% endblock %}
+{% block content %}
+<div class="login-card">
+  <div class="login-logo">🛡️</div>
+  <h1>SentryShield</h1>
+  <p class="muted">Intrusion detection console</p>
+  <form method="post">
+    <label>Username<input name="username" autofocus autocomplete="username"></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password"></label>
+    <button type="submit">Sign in</button>
+  </form>
+  <p class="hint">Default demo login: <code>admin</code> / <code>admin123</code></p>
+</div>
+{% endblock %}

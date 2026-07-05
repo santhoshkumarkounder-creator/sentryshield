@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SentryShield{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+{% if current_user %}
+<nav class="topbar">
+  <div class="brand">🛡️ SentryShield</div>
+  <div class="links">
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('upload') }}">Upload log</a>
+    <a href="{{ url_for('demo') }}">Load demo</a>
+  </div>
+  <div class="user">
+    <span>{{ current_user }}</span>
+    <a class="logout" href="{{ url_for('logout') }}">Log out</a>
+  </div>
+</nav>
+{% endif %}
+<main class="wrap">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="foot">SentryShield · built by Santhoshkumar · log-based intrusion detection</footer>
+</body>
+</html>
